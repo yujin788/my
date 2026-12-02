@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>디지털 이름 도장 생성기 - 모바일·PC 반응형</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 한글 인장 및 손글씨 서체 로드 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Gowun+Batang:wght@700&family=Nanum+Brush+Script&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;600;700&family=Song+Myung&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 투명 배경 격자무늬 패턴 */
+        .checkerboard-bg {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+                linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+                linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+        /* 모바일 터치 슬라이더 스타일 개선 */
+        input[type="range"] {
+            height: 28px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 가로 스크롤 원천 방지 */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100/80 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-red-100 selection:text-red-900">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b border-slate-200 z-30 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-600 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm border-2 border-red-700 shrink-0">
+                    인
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">디지털 이름 도장 생성기</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">공문서 · 학급서류 · 디지털 평가표용 투명 PNG 스탬프</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 bg-red-50 text-red-700 rounded-full border border-red-200 whitespace-nowrap">
+                    모바일 · PC 겸용
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 알림 토스트 메시지 (alert 대체) -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <div class="bg-slate-900/95 backdrop-blur-sm text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700/50">
+            <svg id="toast-icon" class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message" class="leading-snug">도장이 저장되었습니다.</span>
+        </div>
+    </div>
+
+    <!-- 모바일/iOS 이미지 길게 눌러 저장하기 모달 (Safari 등 다운로드 제약 대응) -->
+    <div id="mobileSaveModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center animate-fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">도장 이미지 저장하기</h3>
+                <button type="button" id="closeSaveModal" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200">
+                    ✕
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed bg-amber-50 text-amber-900 p-3 rounded-xl border border-amber-200">
+                스마트폰에서 파일 다운로드가 안 될 경우,<br>아래 도장 이미지를 <strong>길게 눌러 [사진에 저장]</strong>을 선택하세요.
+            </p>
+            <div class="checkerboard-bg rounded-2xl p-6 border border-slate-200 flex items-center justify-center">
+                <img id="mobileSaveImg" src="" alt="생성된 디지털 도장" class="w-44 h-44 object-contain">
+            </div>
+            <button type="button" id="closeSaveModalBtn" class="w-full min-h-[46px] rounded-xl bg-slate-900 text-white font-semibold text-sm">
+                닫기
+            </button>
+        </div>
+    </div>
+
+    <!-- 메인 컨텐츠 영역 (모바일: 상단 고정 미리보기 + 하단 옵션 / 데스크톱: 좌측 옵션 + 우측 고정 미리보기) -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8">
+        <div class="flex flex-col lg:grid lg:grid-cols-12 gap-5 sm:gap-8 items-start">
+            
+            <!-- 미리보기 및 저장 패널: 모바일에서는 최상단(order-1) sticky 고정, 데스크톱에서는 우측(lg:order-2, col-span-5) sticky 고정 -->
+            <div class="w-full order-1 lg:order-2 lg:col-span-5 sticky top-0 lg:top-6 z-20">
+                <section class="bg-white/95 backdrop-blur-md p-3.5 sm:p-6 rounded-2xl border border-slate-200 shadow-md lg:shadow-sm space-y-3 sm:space-y-4">
+                    
+                    <!-- 상단 타이틀 & 배경 전환 스위치 -->
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+                            실시간 미리보기
+                        </h2>
+                        <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                            <button type="button" id="bgCheckerBtn" class="min-h-[34px] px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs transition">투명 배경</button>
+                            <button type="button" id="bgDocBtn" class="min-h-[34px] px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition">공문서 예시</button>
+                        </div>
+                    </div>
+
+                    <!-- 모바일에서는 컴팩트한 높이(h-44), 데스크톱에서는 정사각형(aspect-square)으로 캔버스 렌더링 -->
+                    <div id="previewContainer" class="relative w-full h-44 sm:h-64 lg:h-auto lg:aspect-square lg:max-h-[320px] mx-auto rounded-2xl border border-slate-200 checkerboard-bg flex items-center justify-center overflow-hidden p-3 sm:p-6 transition-all">
+                        
+                        <!-- 공문서 시뮬레이션 배경 (기본 숨김) -->
+                        <div id="docMockup" class="hidden absolute inset-0 bg-white p-4 sm:p-6 flex flex-col justify-between pointer-events-none select-none text-slate-700">
+                            <div class="border-b-2 border-slate-800 pb-1.5 sm:pb-2">
+                                <div class="text-[10px] sm:text-[11px] text-slate-400">문서번호: 교무-2026-104호</div>
+                                <div class="text-xs sm:text-base font-bold text-slate-900 mt-0.5 truncate">2026학년도 학급 현장체험학습 결과 보고</div>
+                            </div>
+                            <div class="text-[11px] sm:text-xs leading-relaxed text-slate-600 space-y-1.5 my-auto">
+                                <p class="truncate">1. 관련: 학교교육과정 운영계획(2026.03.02.)</p>
+                                <p class="line-clamp-2">2. 위 호와 관련하여 본 학급의 체험학습 결과를 아래와 같이 보고합니다.</p>
+                            </div>
+                            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
+                                <span class="text-xs sm:text-sm font-bold tracking-widest text-slate-800">담임교사 : <span id="docNameMirror">홍 길 동</span></span>
+                                <span class="text-xs text-slate-400">(인)</span>
+                            </div>
+                        </div>
+
+                        <!-- 실제 도장 캔버스 -->
+                        <canvas id="stampCanvas" class="relative z-10 max-w-full max-h-full object-contain drop-shadow-xs transition-all duration-200"></canvas>
+                    </div>
+
+                    <!-- 해상도 선택 & 액션 버튼 (모바일에서는 한 줄 또는 2단 컴팩트 배치) -->
+                    <div class="grid grid-cols-12 gap-2 pt-0.5">
+                        <!-- 해상도 셀렉트 -->
+                        <div class="col-span-5 sm:col-span-4">
+                            <select id="exportSize" aria-label="저장 해상도" class="w-full min-h-[46px] text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl px-2.5 outline-none focus:border-red-500 cursor-pointer">
+                                <option value="200">200px (문서용)</option>
+                                <option value="400" selected>400px (권장)</option>
+                                <option value="800">800px (고화질)</option>
+                            </select>
+                        </div>
+
+                        <!-- 투명 PNG 다운로드 버튼 -->
+                        <button type="button" id="downloadBtn" class="col-span-7 sm:col-span-8 min-h-[46px] px-3 sm:px-4 rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-bold text-xs sm:text-sm shadow-sm shadow-red-600/20 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            <span>투명 PNG 저장</span>
+                        </button>
+                    </div>
+
+                    <!-- 클립보드 복사 & 모바일 직접 저장 보조 버튼 -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="copyBtn" class="min-h-[44px] px-3 rounded-xl bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            <span>이미지 복사</span>
+                        </button>
+                        <button type="button" id="openMobileSaveBtn" class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>사진첩 저장용 보기</span>
+                        </button>
+                    </div>
+
+                    <!-- 데스크톱 전용 사용 팁 -->
+                    <div class="hidden lg:block bg-amber-50/90 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+                        <div class="font-bold">💡 한글(HWP) · 워드 · 엑셀 삽입 팁</div>
+                        <p class="text-amber-800/90 leading-relaxed">
+                            다운로드한 PNG를 문서에 삽입 후 개체 속성에서 <strong>‘글 앞으로’</strong> 배치를 선택하면 <strong>(인)</strong> 글자 위에 실제 도장처럼 겹쳐서 찍을 수 있습니다.
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 커스터마이징 설정 패널: 모바일에서는 하단(order-2), 데스크톱에서는 좌측(lg:order-1, col-span-7) -->
+            <div class="w-full order-2 lg:order-1 lg:col-span-7 space-y-4 sm:space-y-6 pb-10">
+                
+                <!-- 1. 성명 및 글자 배열 -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-red-50 text-red-700 text-xs flex items-center justify-center font-bold border border-red-200">1</span>
+                            성명 및 글자 배치
+                        </h2>
+                        <span class="text-xs text-slate-400">최대 8글자</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="stampName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">도장에 새길 이름</label>
+                            <input type="text" id="stampName" value="홍길동" maxlength="8" placeholder="예: 홍길동"
+                                class="w-full min-h-[48px] px-4 rounded-xl border border-slate-300 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none text-base font-bold text-slate-900 transition">
+                        </div>
+                        <div class="flex flex-col justify-end">
+                            <label class="min-h-[48px] flex items-center gap-3 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 cursor-pointer transition select-none">
+                                <input type="checkbox" id="appendIn" checked class="w-5 h-5 text-red-600 rounded focus:ring-red-500 shrink-0">
+                                <div>
+                                    <span class="text-sm font-bold text-slate-800 block leading-tight">'인(印)' 글자 자동 추가</span>
+                                    <span class="text-[11px] text-slate-500">3글자 이름일 때 4칸 균형 맞춤</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 배열 방식 선택 (터치 높이 52px 이상 확보) -->
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">글자 배열 방향</label>
+                        <div class="grid grid-cols-3 gap-2" id="layoutOptions">
+                            <button type="button" data-layout="grid" class="layout-btn active min-h-[54px] py-2 px-2 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span>격자형 (2×2)</span>
+                                <span class="text-[10px] sm:text-[11px] font-normal opacity-80">우측상단→세로</span>
+                            </button>
+                            <button type="button" data-layout="vertical" class="layout-btn min-h-[54px] py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span>세로 일렬</span>
+                                <span class="text-[10px] sm:text-[11px] font-normal text-slate-400">전통 막도장</span>
+                            </button>
+                            <button type="button" data-layout="horizontal" class="layout-btn min-h-[54px] py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 transition">
+                                <span>가로 일렬</span>
+                                <span class="text-[10px] sm:text-[11px] font-normal text-slate-400">서명·확인용</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. 한글 글씨체 선택 -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-red-50 text-red-700 text-xs flex items-center justify-center font-bold border border-red-200">2</span>
+                            한글 글씨체 (서체)
+                        </h2>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="fontOptions">
+                        <button type="button" data-font="'Nanum Myeongjo', serif" class="font-btn active min-h-[68px] p-3 rounded-xl border-2 border-red-600 bg-red-50 text-left flex flex-col justify-between transition">
+                            <div class="text-lg sm:text-xl font-extrabold text-slate-900" style="font-family: 'Nanum Myeongjo', serif;">홍길동인</div>
+                            <div class="text-xs font-semibold text-red-700 mt-1">나눔명조 (정통)</div>
+                        </button>
+                        <button type="button" data-font="'Song Myung', serif" class="font-btn min-h-[68px] p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex flex-col justify-between transition">
+                            <div class="text-lg sm:text-xl text-slate-900" style="font-family: 'Song Myung', serif;">홍길동인</div>
+                            <div class="text-xs font-medium text-slate-500 mt-1">송명체 (전통인장)</div>
+                        </button>
+                        <button type="button" data-font="'East Sea Dokdo', cursive" class="font-btn min-h-[68px] p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex flex-col justify-between transition">
+                            <div class="text-2xl leading-none text-slate-900" style="font-family: 'East Sea Dokdo', cursive;">홍길동인</div>
+                            <div class="text-xs font-medium text-slate-500 mt-1">독도체 (캘리붓)</div>
+                        </button>
+                        <button type="button" data-font="'Nanum Brush Script', cursive" class="font-btn min-h-[68px] p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex flex-col justify-between transition">
+                            <div class="text-2xl leading-none text-slate-900" style="font-family: 'Nanum Brush Script', cursive;">홍길동인</div>
+                            <div class="text-xs font-medium text-slate-500 mt-1">나눔손글씨 붓</div>
+                        </button>
+                        <button type="button" data-font="'Nanum Pen Script', cursive" class="font-btn min-h-[68px] p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex flex-col justify-between transition">
+                            <div class="text-2xl leading-none text-slate-900" style="font-family: 'Nanum Pen Script', cursive;">홍길동인</div>
+                            <div class="text-xs font-medium text-slate-500 mt-1">나눔손글씨 펜</div>
+                        </button>
+                        <button type="button" data-font="'Gowun Batang', serif" class="font-btn min-h-[68px] p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left flex flex-col justify-between transition">
+                            <div class="text-lg sm:text-xl font-bold text-slate-900" style="font-family: 'Gowun Batang', serif;">홍길동인</div>
+                            <div class="text-xs font-medium text-slate-500 mt-1">고운바탕 (단정함)</div>
+                        </button>
+                    </div>
+
+                    <!-- 글자 크기 & 자간 미세 조절 슬라이더 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <span>글자 크기</span>
+                                <span id="fontScaleVal" class="text-red-600">100%</span>
+                            </div>
+                            <input type="range" id="fontScale" min="70" max="130" value="100" class="w-full accent-red-600 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <span>글자 간격 (여백)</span>
+                                <span id="charSpacingVal" class="text-red-600">보통</span>
+                            </div>
+                            <input type="range" id="charSpacing" min="70" max="125" value="100" class="w-full accent-red-600 cursor-pointer">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. 외곽선 모양 및 인주 질감 -->
+                <section class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-red-50 text-red-700 text-xs flex items-center justify-center font-bold border border-red-200">3</span>
+                            외곽선 모양 및 인주 질감
+                        </h2>
+                    </div>
+
+                    <!-- 도장 외곽선 모양 선택 -->
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">외곽선 모양</label>
+                        <div class="grid grid-cols-4 gap-2" id="shapeOptions">
+                            <button type="button" data-shape="circle" class="shape-btn active min-h-[58px] py-2 px-1 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="w-5 h-5 rounded-full border-2 border-current inline-block"></span>
+                                <span>원형</span>
+                            </button>
+                            <button type="button" data-shape="square" class="shape-btn min-h-[58px] py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="w-5 h-5 rounded-sm border-2 border-current inline-block"></span>
+                                <span>사각형</span>
+                            </button>
+                            <button type="button" data-shape="oval" class="shape-btn min-h-[58px] py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="w-3.5 h-5 rounded-full border-2 border-current inline-block"></span>
+                                <span>타원형</span>
+                            </button>
+                            <button type="button" data-shape="none" class="shape-btn min-h-[58px] py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="w-5 h-5 border border-dashed border-slate-400 rounded flex items-center justify-center text-[10px]">無</span>
+                                <span>테두리 없음</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 테두리 두께 & 사각형 모서리 둥글기 -->
+                    <div id="borderControls" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <span>외곽선 두께</span>
+                                <span id="borderWidthVal" class="text-red-600">8px</span>
+                            </div>
+                            <input type="range" id="borderWidth" min="2" max="18" value="8" class="w-full accent-red-600 cursor-pointer">
+                        </div>
+                        <div id="cornerRadiusBox" class="hidden">
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <span>사각형 모서리 둥글기</span>
+                                <span id="cornerRadiusVal" class="text-red-600">14px</span>
+                            </div>
+                            <input type="range" id="cornerRadius" min="0" max="45" value="14" class="w-full accent-red-600 cursor-pointer">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="min-h-[46px] px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 flex items-center gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" id="doubleBorder" class="w-5 h-5 text-red-600 rounded focus:ring-red-500">
+                                <span class="text-sm font-semibold text-slate-700">이중 테두리 적용 (안쪽 보조 실선)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 인주 색상 프리셋 & 커스텀 컬러 -->
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700">인주 색상 선택</label>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" data-color="#D9251D" class="color-btn w-10 h-10 rounded-full bg-[#D9251D] ring-2 ring-offset-2 ring-red-600 transition shrink-0" title="전통 주홍 인주"></button>
+                            <button type="button" data-color="#B91C1C" class="color-btn w-10 h-10 rounded-full bg-[#B91C1C] hover:scale-105 transition shrink-0" title="진한 다홍 인주"></button>
+                            <button type="button" data-color="#E11D48" class="color-btn w-10 h-10 rounded-full bg-[#E11D48] hover:scale-105 transition shrink-0" title="선명한 적색"></button>
+                            <button type="button" data-color="#1E3A8A" class="color-btn w-10 h-10 rounded-full bg-[#1E3A8A] hover:scale-105 transition shrink-0" title="결재용 청색"></button>
+                            <button type="button" data-color="#1E293B" class="color-btn w-10 h-10 rounded-full bg-[#1E293B] hover:scale-105 transition shrink-0" title="흑색 도장"></button>
+                            <label class="w-10 h-10 rounded-full border-2 border-slate-300 flex items-center justify-center cursor-pointer overflow-hidden bg-gradient-to-tr from-amber-200 via-red-300 to-indigo-300 shrink-0" title="직접 색상 선택">
+                                <input type="color" id="customColor" value="#D9251D" class="opacity-0 w-full h-full cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 인주 번짐 / 빈티지 질감 강도 조절 -->
+                    <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center gap-2.5 cursor-pointer select-none min-h-[40px]">
+                                <input type="checkbox" id="vintageEffect" checked class="w-5 h-5 text-red-600 rounded focus:ring-red-500">
+                                <span class="text-sm font-bold text-slate-800">인주 번짐·찍힘 빈티지 질감</span>
+                            </label>
+                            <button type="button" id="rerollTexture" class="min-h-[38px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+                                ↻ 질감 새로찍기
+                            </button>
+                        </div>
+                        <div id="vintageIntensityBox" class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                                <span>스캔 질감 강도</span>
+                                <span id="vintageIntensityVal" class="text-red-600">보통 (50%)</span>
+                            </div>
+                            <input type="range" id="vintageIntensity" min="10" max="100" value="50" class="w-full accent-red-600 cursor-pointer">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 모바일 전용 하단 사용 팁 -->
+                <div class="lg:hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-1.5">
+                    <div class="font-bold text-sm">💡 모바일 및 문서 활용 팁</div>
+                    <p class="text-amber-800 leading-relaxed">
+                        • <strong>아이폰(Safari)</strong>에서는 <strong>[사진첩 저장용 보기]</strong>를 눌러 이미지를 길게 터치하면 사진 앱에 투명 배경 그대로 저장됩니다.<br>
+                        • 한글(HWP)·워드에서는 이미지를 불러온 뒤 <strong>‘글 앞으로’</strong> 배치로 설정하세요.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * 디지털 이름 도장 생성기 (반응형 웹 앱)
+         */
+        const state = {
+            name: '홍길동',
+            appendIn: true,
+            layout: 'grid', // 'grid' | 'vertical' | 'horizontal'
+            font: "'Nanum Myeongjo', serif",
+            fontScale: 100,
+            charSpacing: 100,
+            shape: 'circle', // 'circle' | 'square' | 'oval' | 'none'
+            borderWidth: 8,
+            cornerRadius: 14,
+            doubleBorder: false,
+            color: '#D9251D',
+            vintageEffect: true,
+            vintageIntensity: 50,
+            textureSeed: Math.random() * 10000,
+            previewMode: 'checker' // 'checker' | 'doc'
+        };
+
+        // DOM 요소 참조
+        const canvas = document.getElementById('stampCanvas');
+        const nameInput = document.getElementById('stampName');
+        const appendInCheckbox = document.getElementById('appendIn');
+        const fontScaleInput = document.getElementById('fontScale');
+        const fontScaleVal = document.getElementById('fontScaleVal');
+        const charSpacingInput = document.getElementById('charSpacing');
+        const charSpacingVal = document.getElementById('charSpacingVal');
+        const borderWidthInput = document.getElementById('borderWidth');
+        const borderWidthVal = document.getElementById('borderWidthVal');
+        const cornerRadiusInput = document.getElementById('cornerRadius');
+        const cornerRadiusVal = document.getElementById('cornerRadiusVal');
+        const cornerRadiusBox = document.getElementById('cornerRadiusBox');
+        const borderControls = document.getElementById('borderControls');
+        const doubleBorderCheckbox = document.getElementById('doubleBorder');
+        const customColorInput = document.getElementById('customColor');
+        const vintageEffectCheckbox = document.getElementById('vintageEffect');
+        const vintageIntensityInput = document.getElementById('vintageIntensity');
+        const vintageIntensityVal = document.getElementById('vintageIntensityVal');
+        const vintageIntensityBox = document.getElementById('vintageIntensityBox');
+        const rerollTextureBtn = document.getElementById('rerollTexture');
+        const exportSizeSelect = document.getElementById('exportSize');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // 시드 기반 의사 난수 생성기
+        function mulberry32(a) {
+            return function() {
+                var t = a += 0x6D2B79F5;
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        // 최종 표시 글자 배열 반환
+        function getDisplayChars() {
+            let clean = state.name.trim();
+            if (!clean) clean = '홍길동';
+            if (state.appendIn && !clean.endsWith('인')) {
+                clean += '인';
+            }
+            return Array.from(clean);
+        }
+
+        // 지정된 해상도의 캔버스에 도장 렌더링
+        function renderStampToCanvas(targetCanvas, size) {
+            const tCtx = targetCanvas.getContext('2d');
+            targetCanvas.width = size;
+            targetCanvas.height = size;
+            tCtx.clearRect(0, 0, size, size);
+
+            const chars = getDisplayChars();
+            const count = chars.length;
+            const center = size / 2;
+            const padding = size * 0.06;
+
+            let rx = center - padding;
+            let ry = center - padding;
+
+            if (state.shape === 'oval') {
+                rx = (center - padding) * 0.68;
+                ry = center - padding;
+            } else if (state.shape === 'square' && state.layout === 'vertical' && count >= 2) {
+                rx = (center - padding) * 0.64;
+                ry = center - padding;
+            } else if (state.shape === 'square' && state.layout === 'horizontal' && count >= 2) {
+                rx = center - padding;
+                ry = (center - padding) * 0.60;
+            }
+
+            tCtx.save();
+            tCtx.strokeStyle = state.color;
+            tCtx.fillStyle = state.color;
+            tCtx.lineCap = 'round';
+            tCtx.lineJoin = 'round';
+
+            const scaleRatio = size / 400;
+            const mainLineWidth = state.borderWidth * scaleRatio;
+
+            // 1. 외곽선 그리기
+            if (state.shape !== 'none') {
+                tCtx.lineWidth = mainLineWidth;
+                drawShapePath(tCtx, center, center, rx, ry, state.shape, scaleRatio);
+                tCtx.stroke();
+
+                if (state.doubleBorder) {
+                    const gap = mainLineWidth * 0.85 + (3 * scaleRatio);
+                    tCtx.lineWidth = Math.max(1.5 * scaleRatio, mainLineWidth * 0.35);
+                    drawShapePath(tCtx, center, center, rx - gap, ry - gap, state.shape, scaleRatio, gap);
+                    tCtx.stroke();
+                }
+            }
+
+            // 2. 텍스트 배치 및 렌더링
+            const innerMargin = (state.shape === 'none' ? 0 : mainLineWidth * 1.4 + (state.doubleBorder ? 8 * scaleRatio : 0));
+            const availW = (rx - innerMargin) * 2;
+            const availH = (ry - innerMargin) * 2;
+            const userScale = state.fontScale / 100;
+            const spacingScale = state.charSpacing / 100;
+
+            tCtx.textAlign = 'center';
+            tCtx.textBaseline = 'middle';
+
+            const isSerif = state.font.includes('Myeongjo') || state.font.includes('Batang');
+            const fontWeight = isSerif ? '800' : '400';
+
+            if (state.layout === 'grid' && count >= 3) {
+                // 전통 한국 인장 2x2 격자 배치 (우상 -> 우하 -> 좌상 -> 좌하)
+                const boxSize = Math.min(availW, availH) * 0.80 * spacingScale;
+                const cellW = boxSize / 2;
+                const cellH = boxSize / 2;
+                const baseCell = (Math.min(availW, availH) * 0.80) / 2;
+                const fontSize = Math.floor(baseCell * 0.88 * userScale);
+                tCtx.font = `${fontWeight} ${fontSize}px ${state.font}`;
+
+                if (count === 3) {
+                    const positions = [
+                        { x: center + cellW * 0.5, y: center - cellH * 0.5 },
+                        { x: center + cellW * 0.5, y: center + cellH * 0.5 },
+                        { x: center - cellW * 0.5, y: center }
+                    ];
+                    chars.forEach((ch, idx) => {
+                        drawCrispChar(tCtx, ch, positions[idx].x, positions[idx].y, fontSize);
+                    });
+                } else {
+                    const displayFour = chars.slice(0, 4);
+                    const positions = [
+                        { x: center + cellW * 0.5, y: center - cellH * 0.5 },
+                        { x: center + cellW * 0.5, y: center + cellH * 0.5 },
+                        { x: center - cellW * 0.5, y: center - cellH * 0.5 },
+                        { x: center - cellW * 0.5, y: center + cellH * 0.5 }
+                    ];
+                    displayFour.forEach((ch, idx) => {
+                        drawCrispChar(tCtx, ch, positions[idx].x, positions[idx].y, fontSize);
+                    });
+                }
+            } else if (state.layout === 'horizontal') {
+                // 가로 일렬 배치
+                const baseW = availW * 0.84;
+                const charStep = (baseW / count) * spacingScale;
+                const fontSize = Math.floor(Math.min((baseW / count) * 0.92, availH * 0.72) * userScale);
+                tCtx.font = `${fontWeight} ${fontSize}px ${state.font}`;
+
+                const totalW = charStep * (count - 1);
+                const startX = center - totalW / 2;
+                chars.forEach((ch, idx) => {
+                    drawCrispChar(tCtx, ch, startX + idx * charStep, center, fontSize);
+                });
+            } else {
+                // 세로 일렬 배치
+                const baseH = availH * 0.84;
+                const charStep = (baseH / count) * spacingScale;
+                const fontSize = Math.floor(Math.min((baseH / count) * 0.92, availW * 0.78) * userScale);
+                tCtx.font = `${fontWeight} ${fontSize}px ${state.font}`;
+
+                const totalH = charStep * (count - 1);
+                const startY = center - totalH / 2;
+                chars.forEach((ch, idx) => {
+                    drawCrispChar(tCtx, ch, center, startY + idx * charStep, fontSize);
+                });
+            }
+
+            // 3. 인주 질감 효과
+            if (state.vintageEffect) {
+                applyStampDistressEffect(tCtx, size);
+            }
+
+            tCtx.restore();
+        }
+
+        // 외곽선 패스 생성
+        function drawShapePath(ctx, cx, cy, rx, ry, shape, scaleRatio, inset = 0) {
+            ctx.beginPath();
+            if (shape === 'circle') {
+                ctx.arc(cx, cy, Math.max(1, Math.min(rx, ry)), 0, Math.PI * 2);
+            } else if (shape === 'oval') {
+                ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+            } else if (shape === 'square') {
+                const radius = Math.max(0, (state.cornerRadius * scaleRatio) - inset * 0.5);
+                const x = cx - rx;
+                const y = cy - ry;
+                const w = rx * 2;
+                const h = ry * 2;
+                ctx.roundRect(x, y, w, h, radius);
+            }
+        }
+
+        // 한글 서체 베이스라인 수직 중앙 보정
+        function drawCrispChar(ctx, char, x, y, fontSize) {
+            let yOffset = fontSize * 0.04;
+            if (state.font.includes('Dokdo') || state.font.includes('Brush') || state.font.includes('Pen')) {
+                yOffset = fontSize * 0.06;
+            }
+            ctx.fillText(char, x, y + yOffset);
+        }
+
+        // 스캔한 듯한 인주 번짐 및 종이 결 마모 효과
+        function applyStampDistressEffect(ctx, size) {
+            const rand = mulberry32(Math.floor(state.textureSeed));
+            const intensity = state.vintageIntensity / 100; // 0.1 ~ 1.0
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-out';
+
+            // 미세한 종이 결 스크래치 입자
+            const speckCount = Math.floor(size * (1.2 + intensity * 3.0));
+            for (let i = 0; i < speckCount; i++) {
+                const x = rand() * size;
+                const y = rand() * size;
+                const r = (rand() * (0.9 + intensity * 1.1) + 0.25) * (size / 400);
+                const alpha = Math.min(0.85, (rand() * 0.45 + 0.15) * (0.5 + intensity * 0.8));
+                ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 인주 덜 묻은 얼룩 패치
+            const patchCount = Math.floor(8 + intensity * 22);
+            for (let i = 0; i < patchCount; i++) {
+                const x = size * 0.12 + rand() * size * 0.76;
+                const y = size * 0.12 + rand() * size * 0.76;
+                const r = (rand() * (4 + intensity * 6) + 2) * (size / 400);
+                const alpha = (rand() * 0.15 + 0.05) * (0.4 + intensity * 0.8);
+                ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
+                ctx.beginPath();
+                ctx.ellipse(x, y, r, r * (0.4 + rand() * 0.6), rand() * Math.PI, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        // 실시간 미리보기 업데이트
+        function updatePreview() {
+            renderStampToCanvas(canvas, 500);
+            const rawName = state.name.trim() || '홍길동';
+            document.getElementById('docNameMirror').textContent = rawName.split('').join(' ');
+        }
+
+        // 토스트 알림 표시
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.textContent = msg;
+            toastIcon.className = isError ? 'w-5 h-5 text-amber-400 shrink-0' : 'w-5 h-5 text-emerald-400 shrink-0';
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- 이벤트 리스너 ---
+
+        // 1. 이름 입력 및 '인' 추가
+        nameInput.addEventListener('input', (e) => {
+            state.name = e.target.value;
+            const len = getDisplayChars().length;
+            if (len <= 2 && state.layout === 'grid') {
+                setActiveLayout('vertical');
+            } else if (len >= 3 && state.layout === 'vertical' && state.appendIn) {
+                setActiveLayout('grid');
+            }
+            updatePreview();
+        });
+
+        appendInCheckbox.addEventListener('change', (e) => {
+            state.appendIn = e.target.checked;
+            updatePreview();
+        });
+
+        // 2. 배치 방식 버튼
+        function setActiveLayout(layout) {
+            state.layout = layout;
+            document.querySelectorAll('.layout-btn').forEach(btn => {
+                if (btn.dataset.layout === layout) {
+                    btn.className = 'layout-btn active min-h-[54px] py-2 px-2 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 transition';
+                } else {
+                    btn.className = 'layout-btn min-h-[54px] py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-0.5 transition';
+                }
+            });
+        }
+
+        document.querySelectorAll('.layout-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setActiveLayout(btn.dataset.layout);
+                updatePreview();
+            });
+        });
+
+        // 3. 한글 서체 및 글자 크기/자간
+        document.querySelectorAll('.font-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.font = btn.dataset.font;
+                document.querySelectorAll('.font-btn').forEach(b => {
+                    b.classList.remove('border-2', 'border-red-600', 'bg-red-50');
+                    b.classList.add('border', 'border-slate-200', 'bg-white');
+                    b.querySelector('div:last-child').classList.replace('text-red-700', 'text-slate-500');
+                });
+                btn.classList.remove('border', 'border-slate-200', 'bg-white');
+                btn.classList.add('border-2', 'border-red-600', 'bg-red-50');
+                btn.querySelector('div:last-child').classList.replace('text-slate-500', 'text-red-700');
+                updatePreview();
+            });
+        });
+
+        fontScaleInput.addEventListener('input', (e) => {
+            state.fontScale = parseInt(e.target.value, 10);
+            fontScaleVal.textContent = `${state.fontScale}%`;
+            updatePreview();
+        });
+
+        charSpacingInput.addEventListener('input', (e) => {
+            state.charSpacing = parseInt(e.target.value, 10);
+            if (state.charSpacing < 92) charSpacingVal.textContent = '좁게';
+            else if (state.charSpacing > 108) charSpacingVal.textContent = '넓게';
+            else charSpacingVal.textContent = '보통';
+            updatePreview();
+        });
+
+        // 4. 외곽선 모양 및 세부 조절
+        document.querySelectorAll('.shape-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.shape = btn.dataset.shape;
+                document.querySelectorAll('.shape-btn').forEach(b => {
+                    b.className = 'shape-btn min-h-[58px] py-2 px-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition';
+                });
+                btn.className = 'shape-btn active min-h-[58px] py-2 px-1 rounded-xl border-2 border-red-600 bg-red-50 text-red-700 text-xs font-bold flex flex-col items-center justify-center gap-1.5 transition';
+
+                // 사각형일 때만 모서리 둥글기 슬라이더 표시, 테두리 없음이면 테두리 컨트롤 비활성화
+                if (state.shape === 'square') {
+                    cornerRadiusBox.classList.remove('hidden');
+                } else {
+                    cornerRadiusBox.classList.add('hidden');
+                }
+
+                if (state.shape === 'none') {
+                    borderControls.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    borderControls.classList.remove('opacity-40', 'pointer-events-none');
+                }
+
+                updatePreview();
+            });
+        });
+
+        borderWidthInput.addEventListener('input', (e) => {
+            state.borderWidth = parseInt(e.target.value, 10);
+            borderWidthVal.textContent = `${state.borderWidth}px`;
+            updatePreview();
+        });
+
+        cornerRadiusInput.addEventListener('input', (e) => {
+            state.cornerRadius = parseInt(e.target.value, 10);
+            cornerRadiusVal.textContent = `${state.cornerRadius}px`;
+            updatePreview();
+        });
+
+        doubleBorderCheckbox.addEventListener('change', (e) => {
+            state.doubleBorder = e.target.checked;
+            updatePreview();
+        });
+
+        // 5. 인주 색상 & 질감 강도
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.color = btn.dataset.color;
+                customColorInput.value = state.color;
+                document.querySelectorAll('.color-btn').forEach(b => {
+                    b.classList.remove('ring-2', 'ring-offset-2', 'ring-red-600');
+                });
+                btn.classList.add('ring-2', 'ring-offset-2', 'ring-red-600');
+                updatePreview();
+            });
+        });
+
+        customColorInput.addEventListener('input', (e) => {
+            state.color = e.target.value;
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.classList.remove('ring-2', 'ring-offset-2', 'ring-red-600');
+            });
+            updatePreview();
+        });
+
+        vintageEffectCheckbox.addEventListener('change', (e) => {
+            state.vintageEffect = e.target.checked;
+            if (state.vintageEffect) {
+                vintageIntensityBox.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                vintageIntensityBox.classList.add('opacity-40', 'pointer-events-none');
+            }
+            updatePreview();
+        });
+
+        vintageIntensityInput.addEventListener('input', (e) => {
+            state.vintageIntensity = parseInt(e.target.value, 10);
+            vintageIntensityVal.textContent = `${state.vintageIntensity}%`;
+            updatePreview();
+        });
+
+        rerollTextureBtn.addEventListener('click', () => {
+            state.textureSeed = Math.random() * 10000;
+            if (!state.vintageEffect) {
+                state.vintageEffect = true;
+                vintageEffectCheckbox.checked = true;
+                vintageIntensityBox.classList.remove('opacity-40', 'pointer-events-none');
+            }
+            updatePreview();
+            showToast('새로운 인주 질감으로 다시 찍었습니다.');
+        });
+
+        // 6. 미리보기 배경 전환 (투명 격자 vs 공문서 예시)
+        const bgCheckerBtn = document.getElementById('bgCheckerBtn');
+        const bgDocBtn = document.getElementById('bgDocBtn');
+        const previewContainer = document.getElementById('previewContainer');
+        const docMockup = document.getElementById('docMockup');
+
+        bgCheckerBtn.addEventListener('click', () => {
+            state.previewMode = 'checker';
+            bgCheckerBtn.className = 'min-h-[34px] px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs transition';
+            bgDocBtn.className = 'min-h-[34px] px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition';
+            previewContainer.classList.add('checkerboard-bg');
+            docMockup.classList.add('hidden');
+            canvas.classList.remove('w-14', 'h-14', 'sm:w-20', 'sm:h-20', 'absolute', 'bottom-2', 'right-3', 'sm:bottom-3', 'sm:right-4');
+            canvas.classList.add('max-w-full', 'max-h-full');
+        });
+
+        bgDocBtn.addEventListener('click', () => {
+            state.previewMode = 'doc';
+            bgDocBtn.className = 'min-h-[34px] px-3 py-1 rounded-lg bg-white text-slate-900 shadow-xs transition';
+            bgCheckerBtn.className = 'min-h-[34px] px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition';
+            previewContainer.classList.remove('checkerboard-bg');
+            docMockup.classList.remove('hidden');
+            canvas.classList.remove('max-w-full', 'max-h-full');
+            canvas.classList.add('w-14', 'h-14', 'sm:w-20', 'sm:h-20', 'absolute', 'bottom-2', 'right-3', 'sm:bottom-3', 'sm:right-4');
+        });
+
+        // 7. 투명 배경 PNG 다운로드
+        downloadBtn.addEventListener('click', () => {
+            const exportSize = parseInt(exportSizeSelect.value, 10);
+            const offscreen = document.createElement('canvas');
+            renderStampToCanvas(offscreen, exportSize);
+
+            const cleanFileName = (state.name.trim() || '홍길동').replace(/[^가-힣a-zA-Z0-9]/g, '');
+            const dataUrl = offscreen.toDataURL('image/png');
+
+            const link = document.createElement('a');
+            link.download = `도장_${cleanFileName}.png`;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast(`'도장_${cleanFileName}.png' 저장 완료! (안 될 경우 사진첩 저장용 보기 이용)`);
+        });
+
+        // 8. 모바일 사진첩 길게 눌러 저장 모달 열기/닫기
+        const mobileSaveModal = document.getElementById('mobileSaveModal');
+        const mobileSaveImg = document.getElementById('mobileSaveImg');
+        const openMobileSaveBtn = document.getElementById('openMobileSaveBtn');
+        const closeSaveModal = document.getElementById('closeSaveModal');
+        const closeSaveModalBtn = document.getElementById('closeSaveModalBtn');
+
+        openMobileSaveBtn.addEventListener('click', () => {
+            const exportSize = parseInt(exportSizeSelect.value, 10);
+            const offscreen = document.createElement('canvas');
+            renderStampToCanvas(offscreen, exportSize);
+            mobileSaveImg.src = offscreen.toDataURL('image/png');
+            mobileSaveModal.classList.remove('hidden');
+            mobileSaveModal.classList.add('flex');
+        });
+
+        [closeSaveModal, closeSaveModalBtn].forEach(btn => {
+            btn.addEventListener('click', () => {
+                mobileSaveModal.classList.add('hidden');
+                mobileSaveModal.classList.remove('flex');
+            });
+        });
+
+        // 9. 클립보드에 이미지 복사
+        copyBtn.addEventListener('click', async () => {
+            try {
+                const exportSize = parseInt(exportSizeSelect.value, 10);
+                const offscreen = document.createElement('canvas');
+                renderStampToCanvas(offscreen, exportSize);
+
+                offscreen.toBlob(async (blob) => {
+                    if (!blob) {
+                        showToast('이미지 변환에 실패했습니다.', true);
+                        return;
+                    }
+                    try {
+                        if (navigator.clipboard && window.ClipboardItem) {
+                            await navigator.clipboard.write([
+                                new ClipboardItem({ 'image/png': blob })
+                            ]);
+                            showToast('클립보드에 복사되었습니다! 문서에서 붙여넣기 하세요.');
+                        } else {
+                            showToast('현재 모바일 브라우저에서는 [투명 PNG 저장]을 이용해주세요.', true);
+                        }
+                    } catch (err) {
+                        showToast('브라우저 권한 제한으로 복사가 차단되었습니다. [투명 PNG 저장]을 이용해주세요.', true);
+                    }
+                }, 'image/png');
+            } catch (error) {
+                showToast('복사 중 오류가 발생했습니다. [투명 PNG 저장]을 이용해주세요.', true);
+            }
+        });
+
+        // 폰트 로드 완료 후 초기 렌더링
+        window.onload = function() {
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    updatePreview();
+                });
+            } else {
+                updatePreview();
+            }
+            setTimeout(updatePreview, 500);
+        };
+    </script>
+</body>
+</html>
