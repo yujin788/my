@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마음 한 줄</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+:root{--bg:#FFF8E7;--ink:#3B2F2F;--sub:#7a6a5f;--card:#fff;--line:#eadfc8;
+--c-happy:#FFD54F;--c-sad:#90CAF9;--c-tired:#A5D6A7;--c-anx:#F8BBD0;--accent:#FFD54F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241f1a;--ink:#f6ecd9;--sub:#bfae98;--card:#322b24;--line:#4a4036;
+--c-happy:#c9a227;--c-sad:#4f86b8;--c-tired:#5b9a62;--c-anx:#b8607f}}
+:root[data-theme="dark"]{--bg:#241f1a;--ink:#f6ecd9;--sub:#bfae98;--card:#322b24;--line:#4a4036;
+--c-happy:#c9a227;--c-sad:#4f86b8;--c-tired:#5b9a62;--c-anx:#b8607f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1{font-size:clamp(1.6rem,7vw,2.2rem);margin:8px 0 2px;text-align:center}
+.lead{text-align:center;color:var(--sub);margin:0 0 18px;font-size:1.05rem}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mood{border:3px solid transparent;border-radius:24px;padding:14px 8px;min-height:104px;font:inherit;font-size:clamp(.95rem,4vw,1.1rem);word-break:keep-all;color:var(--ink);cursor:pointer;background:var(--c);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s}
+.mood span{font-size:2.2rem;line-height:1.1}
+.mood:active{transform:scale(.95)}
+.mood[aria-pressed="true"]{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.quote{margin-top:20px;background:var(--card);border:3px solid var(--accent);border-radius:28px;padding:28px 22px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.quote p{margin:0;font-size:clamp(1.3rem,5.5vw,1.7rem);line-height:1.5;word-break:keep-all}
+.quote p::before{content:"“";}.quote p::after{content:"”";}
+.quote .who{font-size:1.1rem;color:var(--sub)}
+.quote.empty p::before,.quote.empty p::after{content:""}
+.quote.empty p{color:var(--sub);font-size:1.3rem}
+button.main,button.sm{font:inherit;border:0;border-radius:999px;cursor:pointer;color:var(--ink);background:var(--accent)}
+button.main{display:block;margin:16px auto 0;padding:14px 28px;min-height:48px;font-size:1.2rem}
+button.main[disabled]{opacity:.4;cursor:default}
+.toggle{display:block;margin:28px auto 0;background:none;border:2px solid var(--line);color:var(--sub);font:inherit;padding:8px 18px;border-radius:999px;cursor:pointer}
+.admin{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.admin[hidden]{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{font:inherit;border:2px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--accent);border-color:var(--ink)}
+.add{display:grid;gap:8px;margin-bottom:12px}
+.add input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.add .sm{padding:10px}
+ul{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto}
+li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:.98rem}
+li small{display:block;color:var(--sub)}
+li .sm{background:none;border:2px solid var(--line);padding:8px 14px;min-height:40px;flex:none}
+@media (max-width:380px){main{padding:14px 10px 32px}.moods{gap:8px}.quote{padding:22px 14px}}
+@media (min-width:700px){.mood{min-height:120px}.moods{grid-template-columns:repeat(4,1fr)}main{max-width:760px}}
+.count{color:var(--sub);margin:0 0 6px}
+.reset{background:none;border:0;color:var(--sub);text-decoration:underline;font:inherit;cursor:pointer;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.mood{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>마음 한 줄</h1>
+<p class="lead">지금 내 마음은 어떤가요? 버튼을 눌러 보세요.</p>
+<div class="moods" id="moods"></div>
+<section class="quote empty" id="quote" aria-live="polite"><p>마음 버튼을 누르면<br>따뜻한 말이 나타나요.</p><div class="who"></div></section>
+<button class="main" id="next" disabled>다른 명언 보기</button>
+<button class="toggle" id="tg" aria-expanded="false">명언 목록 관리</button>
+<section class="admin" id="admin" hidden>
+<div class="tabs" id="tabs"></div>
+<div class="add">
+<input id="nt" placeholder="추가할 명언을 적어 주세요" maxlength="80">
+<input id="nw" placeholder="누가 한 말인가요? (비우면 작자 미상)" maxlength="20">
+<button class="main sm" id="add" style="margin:0;padding:10px">명언 추가</button>
+</div>
+<p class="count" id="cnt"></p>
+<ul id="list"></ul>
+<button class="reset" id="reset">처음 목록으로 되돌리기</button>
+</section>
+</main>
+<script>
+const M=[
+{k:'happy',n:'기쁘고 행복해요',e:'😊',c:'--c-happy'},
+{k:'sad',n:'슬프고 우울해요',e:'😢',c:'--c-sad'},
+{k:'tired',n:'지치고 힘들어요',e:'😮‍💨',c:'--c-tired'},
+{k:'anx',n:'불안하고 걱정돼요',e:'😰',c:'--c-anx'}];
+const RAW={
+happy:`행복은 나누면 두 배가 된다.|속담
+웃음은 겨울을 쫓아내는 태양이다.|빅토르 위고
+친구가 있으면 기쁨은 두 배가 되고 슬픔은 반이 된다.|키케로
+미래는 자신의 꿈이 아름답다고 믿는 사람의 것이다.|엘리너 루스벨트
+행복은 습관이다. 그것을 몸에 지니라.|엘버트 허버드
+웃으면 복이 온다.|속담
+즐거운 마음은 최고의 약이다.|성경 잠언
+오늘 웃은 만큼 내일도 즐거워질 거야.|작자 미상
+작은 일에 감사하면 큰 기쁨이 찾아온다.|작자 미상
+행복은 멀리 있지 않아. 바로 지금 여기에 있어.|작자 미상
+모든 날이 좋을 수는 없지만 모든 날에 좋은 일은 있다.|작자 미상
+행복은 선택이다.|작자 미상
+기쁨은 나눌수록 커진다.|작자 미상
+오늘 하루도 반짝이는 하루야!|작자 미상
+좋은 하루는 좋은 마음에서 시작된다.|작자 미상
+네가 웃으면 세상도 함께 웃어.|작자 미상
+감사하는 마음은 행복의 열쇠이다.|작자 미상
+꿈을 꾸는 사람은 언제나 즐겁다.|작자 미상
+지금 이 순간을 마음껏 즐겨 봐.|작자 미상
+웃는 얼굴에 침 못 뱉는다.|속담`,
+sad:`이 또한 지나가리라.|격언
+비 온 뒤에 땅이 굳는다.|속담
+쥐구멍에도 볕 들 날 있다.|속담
+겨울이 오면 봄도 멀지 않으리.|셸리
+어둠이 깊을수록 별은 더 밝게 빛난다.|작자 미상
+슬픔은 영원하지 않아. 해는 다시 떠오르니까.|작자 미상
+괜찮아, 슬퍼해도 돼. 그것도 네 마음이니까.|작자 미상
+눈물은 마음을 씻어 주는 비야.|작자 미상
+모든 폭풍은 언젠가 지나가.|작자 미상
+넘어져도 괜찮아. 다시 일어나면 되니까.|작자 미상
+너는 혼자가 아니야.|작자 미상
+마음이 아픈 건 네가 진심이었기 때문이야.|작자 미상
+힘든 날도 너를 더 단단하게 만들어 줘.|작자 미상
+작은 위로 하나가 큰 힘이 돼.|작자 미상
+오늘 울었다면 내일은 더 크게 웃을 수 있어.|작자 미상
+구름 뒤에는 언제나 해가 있어.|작자 미상
+너는 있는 그대로 소중해.|작자 미상
+슬픔을 이겨낸 사람이 가장 따뜻해.|작자 미상
+힘든 마음은 이야기하면 가벼워져.|작자 미상
+내일은 오늘보다 조금 더 좋을 거야.|작자 미상`,
+tired:`천 리 길도 한 걸음부터.|노자
+시작이 반이다.|속담
+고생 끝에 낙이 온다.|속담
+하늘은 스스로 돕는 자를 돕는다.|속담
+나는 천천히 가는 것은 두렵지 않다. 멈추는 것이 두려울 뿐이다.|중국 속담
+쉬는 것도 용기야.|작자 미상
+잠깐 쉬어 가도 괜찮아. 멈추는 게 포기는 아니야.|작자 미상
+충분히 잘하고 있어.|작자 미상
+오늘 할 수 있는 만큼이면 충분해.|작자 미상
+지친 건 열심히 했다는 증거야.|작자 미상
+작은 걸음도 앞으로 가는 걸음이야.|작자 미상
+힘들 땐 숨을 크게 쉬어 봐.|작자 미상
+오늘의 노력은 내일의 너를 만들어.|작자 미상
+푹 쉬고 나면 다시 힘이 날 거야.|작자 미상
+잘 먹고 잘 자는 것도 아주 큰 일이야.|작자 미상
+너는 생각보다 훨씬 강해.|작자 미상
+거북이도 쉬어 가며 끝까지 갔어.|작자 미상
+포기하지 않으면 실패가 아니야.|작자 미상
+힘든 만큼 너는 자라고 있어.|작자 미상
+오늘도 여기까지 온 너를 칭찬해 줘.|작자 미상`,
+anx:`우리가 두려워할 것은 두려움 그 자체뿐이다.|프랭클린 루스벨트
+용기란 두렵지 않은 것이 아니라 두려워도 해내는 것이다.|넬슨 만델라
+걱정한다고 내일의 슬픔이 사라지지는 않는다.|코리 텐 붐
+괜찮아, 잘 될 거야.|작자 미상
+심호흡을 하고 천천히 하나씩 해 보자.|작자 미상
+실수해도 괜찮아. 실수하면서 배우는 거야.|작자 미상
+처음부터 잘하는 사람은 없어.|작자 미상
+긴장되는 건 네가 잘하고 싶기 때문이야.|작자 미상
+한 번에 한 걸음씩 가면 돼.|작자 미상
+지금 할 수 있는 일만 생각해 보자.|작자 미상
+불안할 땐 믿는 사람에게 이야기해 봐.|작자 미상
+시작하기 전에는 누구나 떨려.|작자 미상
+너를 응원하는 사람이 많아.|작자 미상
+구름이 지나가면 하늘은 다시 맑아져.|작자 미상
+용기는 작은 한 걸음에서 시작돼.|작자 미상
+최선을 다했다면 그걸로 충분해.|작자 미상
+무서워도 해 보면 생각보다 괜찮아.|작자 미상
+천천히 해도 괜찮아.|작자 미상
+내 마음에게 “괜찮아”라고 말해 줘.|작자 미상
+걱정은 말하고 나면 반으로 줄어들어.|작자 미상`};
+const KEY='myeongeon-v1';
+const base=()=>Object.fromEntries(Object.entries(RAW).map(([k,v])=>[k,v.split('\n').map(l=>{const [t,w]=l.split('|');return{t,w}})]));
+let data=base();
+try{const s=localStorage.getItem(KEY);if(s){const p=JSON.parse(s);if(p&&M.every(m=>Array.isArray(p[m.k])))data=p}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}};
+const $=id=>document.getElementById(id);
+let cur=null,last=-1,tab='happy';
+const root=document.documentElement;
+function paint(k){const m=M.find(x=>x.k===k);root.style.setProperty('--accent','var('+m.c+')')}
+$('moods').innerHTML=M.map(m=>`<button class="mood" data-k="${m.k}" style="--c:var(${m.c})" aria-pressed="false"><span>${m.e}</span>${m.n}</button>`).join('');
+function show(){
+ const q=$('quote'),arr=data[cur];
+ if(!arr.length){q.className='quote empty';q.innerHTML='<p>이 마음의 명언이 모두 지워졌어요.<br>아래에서 새로 추가해 보세요.</p><div class="who"></div>';return}
+ let i=Math.floor(Math.random()*arr.length);
+ if(arr.length>1)while(i===last)i=Math.floor(Math.random()*arr.length);
+ last=i;q.className='quote';
+ q.innerHTML='';const p=document.createElement('p');p.textContent=arr[i].t;const w=document.createElement('div');w.className='who';w.textContent='– '+arr[i].w;q.append(p,w);
+}
+$('moods').onclick=e=>{const b=e.target.closest('.mood');if(!b)return;
+ cur=b.dataset.k;last=-1;paint(cur);
+ document.querySelectorAll('.mood').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('next').disabled=false;show()};
+$('next').onclick=show;
+$('tg').onclick=()=>{const a=$('admin');a.hidden=!a.hidden;$('tg').setAttribute('aria-expanded',!a.hidden);if(!a.hidden)render()};
+function render(){
+ $('tabs').innerHTML=M.map(m=>`<button class="tab" data-k="${m.k}" aria-pressed="${m.k===tab}">${m.e} ${m.n.replace('요','')}</button>`).join('');
+ const arr=data[tab];$('cnt').textContent=`명언 ${arr.length}개`+(arr.length<20?' (20개 이상을 추천해요)':'');
+ const l=$('list');l.innerHTML='';
+ arr.forEach((x,i)=>{const li=document.createElement('li');const d=document.createElement('div');d.textContent=x.t;const s=document.createElement('small');s.textContent=x.w;d.append(s);
+  const b=document.createElement('button');b.className='sm';b.textContent='삭제';b.onclick=()=>{data[tab].splice(i,1);save();last=-1;render();if(cur===tab)show()};li.append(d,b);l.append(li)});
+}
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render()}};
+$('add').onclick=()=>{const t=$('nt').value.trim();if(!t){$('nt').focus();return}
+ data[tab].unshift({t,w:$('nw').value.trim()||'작자 미상'});save();$('nt').value='';$('nw').value='';render()};
+$('reset').onclick=()=>{if(confirm('처음 명언 목록으로 되돌릴까요?')){data=base();save();last=-1;render();if(cur)show()}};
+</script>
+</body>
+</html>
