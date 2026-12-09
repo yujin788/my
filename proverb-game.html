@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>속담 이어말하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF6F1;--paper:#fff;--ink:#1D2B4A;--sub:#5B6B86;--line:#D3E2D9;--blue:#3B6FE0;--blueD:#2650B5;--onblue:#fff;--yellow:#FFD84D;--red:#E5484D;--green:#2A9D61;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15201B;--paper:#1F2D27;--ink:#EAF2EE;--sub:#A3B5AB;--line:#33463C;--blue:#7BA0F7;--blueD:#4A73D6;--onblue:#0F1A33;--red:#FF7B7F;--green:#4CD08A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15201B;--paper:#1F2D27;--ink:#EAF2EE;--sub:#A3B5AB;--line:#33463C;--blue:#7BA0F7;--blueD:#4A73D6;--onblue:#0F1A33;--red:#FF7B7F;--green:#4CD08A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+h1,h2,.big,button,b{font-family:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400}
+h1{font-size:clamp(40px,11vw,58px);line-height:1.15;margin:24px 0 8px}
+.lead{color:var(--sub);margin:0 0 22px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:20px}
+.set label{display:flex;justify-content:space-between;font-size:20px}
+.set b{color:var(--blue);font-size:24px}
+input[type=range]{width:100%;height:32px;accent-color:var(--blue);margin:8px 0 0}
+.ticks{display:flex;justify-content:space-between;color:var(--sub);font-size:15px}
+hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
+#cnt{margin-bottom:10px}
+.file{display:inline-block;border:2px solid var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;font-family:"Jua",sans-serif}
+.file:focus-within,.file:hover{background:var(--yellow);color:#1D2B4A}
+.fmt{color:var(--sub);font-size:15px;margin:10px 0 0}
+button{font-size:21px;border:0;cursor:pointer;color:var(--ink)}
+button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.go,.pri{background:var(--blue);color:var(--onblue);border-radius:16px;padding:14px 20px;box-shadow:0 6px 0 var(--blueD);transition:transform .08s,box-shadow .08s}
+.go:active,.pri:active{transform:translateY(5px);box-shadow:0 1px 0 var(--blueD)}
+.go{display:block;width:100%;margin-top:26px;font-size:28px;padding:18px}
+.sec{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:12px 18px;box-shadow:0 5px 0 var(--ink)}
+.sec:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.sec:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 5px 0 var(--ink)}
+.ghost{background:none;color:var(--sub);text-decoration:underline;display:block;margin:18px auto 0;font-size:17px}
+.stats{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:16px;font-size:20px}
+.stats b{font-size:28px;color:var(--blue)}
+.tbar{height:14px;background:var(--line);border-radius:9px;overflow:hidden;border:2px solid var(--ink)}
+.tbar i{display:block;height:100%;width:100%;background:var(--green)}
+.low .tbar i{background:var(--red)}.low #tm{color:var(--red)}
+.q{background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px;box-shadow:inset 5px 0 0 var(--red);padding:30px 22px 26px 28px;text-align:center;min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+#qt{font-family:"Jua",sans-serif;font-size:clamp(34px,10vw,56px);line-height:1.25;word-break:keep-all}
+.dots{display:inline-block;border-bottom:4px dotted var(--sub);width:90px;height:.6em}
+#ht{background:var(--yellow);color:#1D2B4A;border-radius:10px;padding:4px 14px;font-size:24px;letter-spacing:3px}
+#msg{min-height:34px;text-align:center;margin:12px 0 4px;font-size:20px}
+#msg.ok{color:var(--green)}#msg.no{color:var(--red)}#msg.info{color:var(--ink)}
+#ans{width:100%;font:inherit;font-size:24px;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.res{text-align:center}
+.res .big{font-size:64px;color:var(--blue);line-height:1.2}
+.facts{display:flex;justify-content:center;gap:22px;margin:6px 0 20px}
+.miss{list-style:none;padding:0;margin:12px 0 0;text-align:left}
+.miss li{padding:10px 0;border-top:2px dashed var(--line);word-break:keep-all}
+.miss b{color:var(--red)}
+.btns{display:grid;gap:14px;margin-top:22px}
+button,.file,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh}
+@media(max-width:420px){body{font-size:17px}main{padding:14px 14px 32px}.stats{grid-template-columns:1fr auto;gap:8px 12px;font-size:17px}.tbar{grid-column:1/-1;order:3}.q{min-height:170px;padding:22px 16px 20px 22px}.row{gap:10px}#ht{font-size:20px;letter-spacing:2px}.res .big{font-size:52px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<section id="s-start">
+  <h1>속담 이어말하기</h1>
+  <p class="lead">속담의 앞부분을 보고 뒷부분을 이어 써 보세요. 시간 안에 많이 맞힐수록 점수가 올라가요.</p>
+  <div class="card set">
+    <label for="rng">제한 시간 <b id="tv">45초</b></label>
+    <input type="range" id="rng" min="30" max="60" step="5" value="45">
+    <div class="ticks"><span>30초</span><span>60초</span></div>
+    <hr>
+    <div id="cnt"></div>
+    <label class="file" for="csv">선생님 CSV 불러오기</label>
+    <input type="file" id="csv" accept=".csv,text/csv" hidden>
+    <p class="fmt">첫째 열에 앞구절, 둘째 열에 뒷구절을 적어 주세요. 셋째 열에 ;로 구분해 다른 정답을 더할 수 있어요.</p>
+  </div>
+  <button class="go" id="start">게임 시작</button>
+</section>
+
+<section id="s-game" hidden>
+  <div class="stats"><div>점수 <b id="sc">0</b></div><div class="tbar"><i id="tb"></i></div><div>남은 시간 <b id="tm">45</b></div></div>
+  <div class="card q"><div id="qt"></div><span class="dots" aria-label="빈칸"></span><div id="ht" hidden></div></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <input id="ans" type="text" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="뒷부분을 입력하세요" aria-label="속담의 뒷부분">
+  <div class="row"><button class="sec" id="hb">초성 힌트</button><button class="pri" id="ok">확인</button></div>
+  <button class="ghost" id="skip">모르겠어요, 건너뛰기</button>
+</section>
+
+<section id="s-end" hidden>
+  <div class="card res">
+    <h2 id="rt" style="margin:0;font-size:28px">시간 끝!</h2>
+    <div class="big"><span id="rs">0</span>점</div>
+    <div class="facts"><span>맞힌 문제 <b id="rc">0</b></span><span>정답률 <b id="rp">0%</b></span></div>
+    <div id="missBox" hidden style="text-align:left">
+      <h2 style="margin:0;font-size:22px">다시 익힐 속담</h2>
+      <ul class="miss" id="miss"></ul>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="pri" id="again">다시 하기</button>
+    <button class="sec" id="redo" hidden>틀린 속담만 다시 풀기</button>
+    <button class="ghost" id="home">처음으로</button>
+  </div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const SAMPLE=`콩 심은 데|콩 나고 팥 심은 데 팥 난다
+가는 말이 고와야|오는 말이 곱다
+낮말은 새가 듣고|밤말은 쥐가 듣는다
+세 살 버릇|여든까지 간다
+호랑이도 제 말 하면|온다
+티끌 모아|태산
+원숭이도 나무에서|떨어진다
+소 잃고|외양간 고친다
+우물 안|개구리
+등잔 밑이|어둡다
+작은 고추가|맵다
+백지장도 맞들면|낫다
+하늘이 무너져도|솟아날 구멍이 있다
+누워서|떡 먹기
+꿩 먹고|알 먹기
+바늘 도둑이|소 도둑 된다
+고래 싸움에|새우 등 터진다
+개구리 올챙이 적|생각 못 한다
+말 한마디로|천 냥 빚을 갚는다
+아니 땐 굴뚝에|연기 날까
+믿는 도끼에|발등 찍힌다
+쇠귀에|경 읽기
+빛 좋은|개살구
+가재는|게 편
+뛰는 놈 위에|나는 놈 있다
+같은 값이면|다홍치마
+서당 개 삼 년이면|풍월을 읊는다
+공든 탑이|무너지랴
+천 리 길도|한 걸음부터
+다 된 밥에|재 뿌리기
+엎질러진|물
+바늘 가는 데|실 간다
+식은 죽|먹기`.split('\n').map(l=>{const[q,a]=l.split('|');return{q,a,alt:[]}});
+
+let base=SAMPLE.slice(),src='기본 속담',dur=45,pool=base,queue=[],cur=null,score=0,okN=0,hints=0,locked=true,missed=[],end=0,timer=null,nextT=null;
+
+const show=id=>['s-start','s-game','s-end'].forEach(s=>$(s).hidden=s!==id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* CSV */
+function parseCSV(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===','){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}
+    else c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}return rows}
+function toItems(rows){
+  if(rows.length&&/^\s*(앞구절|앞|문제|question)/i.test(rows[0][0]||''))rows=rows.slice(1);
+  return rows.filter(r=>(r[0]||'').trim()&&(r[1]||'').trim()).map(r=>({q:r[0].trim(),a:r[1].trim(),alt:(r[2]||'').split(';').map(s=>s.trim()).filter(Boolean)}))}
+async function loadFile(f){
+  const buf=await f.arrayBuffer();let txt;
+  try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){txt=new TextDecoder('euc-kr').decode(buf)}
+  const it=toItems(parseCSV(txt));
+  if(!it.length){$('cnt').textContent='읽을 수 있는 속담이 없어요. 열 순서를 확인해 주세요.';return}
+  base=it;src=f.name;count()}
+function count(){$('cnt').textContent=`속담 ${base.length}개 준비됨 (${src})`}
+
+/* 힌트 · 정답 판정 */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const ini=c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?CHO[n/588|0]:c};
+const hintText=(a,n)=>a.split(/\s+/).map(w=>{const cs=[...w];return n===1?cs.map(ini).join(''):cs[0]+cs.slice(1).map(ini).join('')}).join(' ');
+const norm=s=>s.normalize('NFC').replace(/[\s.,!?'"“”‘’~\-·…]/g,'').toLowerCase();
+const strip=s=>s.length>2&&/[은는이가을를도만에의]$/.test(s)?s.slice(0,-1):s;
+const same=(u,a)=>{u=norm(u);a=norm(a);return u===a||strip(u)===strip(a)};
+
+/* 게임 흐름 */
+function start(p){pool=p;queue=shuffle(p);score=0;okN=0;missed=[];locked=true;
+  dur=+$('rng').value;end=Date.now()+dur*1000;
+  $('sc').textContent=0;show('s-game');clearInterval(timer);timer=setInterval(tick,100);tick();next()}
+function tick(){const left=Math.max(0,end-Date.now());
+  $('tm').textContent=Math.ceil(left/1000);$('tb').style.width=left/(dur*1000)*100+'%';
+  $('s-game').classList.toggle('low',left<10000);if(left<=0)finish()}
+function next(){if(!queue.length){finish();return}
+  cur=queue.pop();hints=0;locked=false;
+  $('qt').textContent=cur.q;$('ht').hidden=true;msg('','');
+  const a=$('ans');a.value='';a.disabled=false;upHb();a.focus()}
+function msg(t,c){const m=$('msg');m.textContent=t;m.className=c}
+function upHb(){const b=$('hb');b.textContent=`초성 힌트 (${2-hints})`;b.disabled=hints>=2}
+function hint(){if(locked||hints>=2)return;hints++;
+  const h=$('ht');h.textContent=hintText(cur.a,hints);h.hidden=false;upHb();$('ans').focus()}
+function check(){if(locked)return;const v=$('ans').value;if(!norm(v))return;
+  if([cur.a,...cur.alt].some(a=>same(v,a))){
+    locked=true;const p=10-hints*3;score+=p;okN++;$('sc').textContent=score;
+    msg(`정답! +${p}점`,'ok');$('ans').disabled=true;boom();nextT=setTimeout(next,1000)
+  }else{
+    msg('아쉬워요. 다시 써 보거나 힌트를 눌러 보세요.','no');
+    const a=$('ans');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');a.select()}}
+function skip(){if(locked)return;locked=true;
+  if(!missed.some(m=>m.q===cur.q))missed.push(cur);
+  msg(`정답: ${cur.a}`,'info');$('ans').disabled=true;nextT=setTimeout(next,1800)}
+function finish(){clearInterval(timer);clearTimeout(nextT);
+  $('rt').textContent=end-Date.now()>0?'모든 문제를 풀었어요!':'시간 끝!';
+  if(cur&&!locked&&!missed.some(m=>m.q===cur.q))missed.push(cur);
+  const tot=okN+missed.length;
+  $('rs').textContent=score;$('rc').textContent=okN;$('rp').textContent=(tot?Math.round(okN/tot*100):0)+'%';
+  const ul=$('miss');ul.replaceChildren();
+  missed.forEach(m=>{const li=document.createElement('li'),b=document.createElement('b');
+    b.textContent=m.q+' ';li.append(b,m.a);ul.append(li)});
+  $('missBox').hidden=!missed.length;$('redo').hidden=!missed.length;
+  show('s-end')}
+
+/* 폭죽 */
+const cv=$('fx'),cx=cv.getContext('2d');
+function boom(){cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#FFD84D','#E5484D','#3B6FE0','#2FA866','#FF8FB1'];
+  const ps=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-3,s:6+Math.random()*7,c:cols[Math.random()*5|0],r:Math.random()*6}));
+  const t0=performance.now();
+  (function f(t){cx.clearRect(0,0,cv.width,cv.height);if(t-t0>1100)return;
+    ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+    requestAnimationFrame(f)})(t0)}
+
+/* 이벤트 */
+$('rng').oninput=e=>$('tv').textContent=e.target.value+'초';
+$('csv').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+$('start').onclick=()=>start(base);
+$('ok').onclick=check;$('hb').onclick=hint;$('skip').onclick=skip;
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)check()});
+$('again').onclick=()=>start(pool);
+$('redo').onclick=()=>start(missed.slice());
+$('home').onclick=()=>{pool=base;show('s-start')};
+count();
+</script>
+</body>
+</html>
